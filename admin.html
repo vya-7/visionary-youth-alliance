@@ -1943,8 +1943,11 @@ function renderPillars(pillars){
       <textarea style="grid-column:1/-1" placeholder="Description" onchange="pillarsData[${i}].text=this.value">${esc(p.text)}</textarea>
       <textarea style="grid-column:1/-1" placeholder="Highlights — one per line" onchange="pillarsData[${i}].highlights=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${esc((p.highlights||[]).join('\n'))}</textarea>
       <input style="grid-column:1/-1" value="${esc(p.link)}" placeholder="Google Form link (Register Now button)" onchange="pillarsData[${i}].link=this.value">
-      <button type="button" class="rm" style="background:#e8f0fe;color:#0a68c8" onclick="movePillar(${i},-1)">▲ up</button> <button type="button" class="rm" style="background:#e8f0fe;color:#0a68c8" onclick="movePillar(${i},1)">▼ down</button>
-      <button type="button" class="rm" onclick="removePillar(${i})">✕ remove</button>
+      <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px">
+        <button type="button" onclick="movePillar(${i},-1)" style="position:static;background:#e8f0fe;color:#0a68c8;border:none;border-radius:8px;padding:8px 14px;font-size:.85rem;cursor:pointer">▲ up</button>
+        <button type="button" onclick="movePillar(${i},1)" style="position:static;background:#e8f0fe;color:#0a68c8;border:none;border-radius:8px;padding:8px 14px;font-size:.85rem;cursor:pointer">▼ down</button>
+        <button type="button" onclick="removePillar(${i})" style="position:static;background:#fde8e8;color:#d33;border:none;border-radius:8px;padding:8px 14px;font-size:.85rem;cursor:pointer">✕ remove</button>
+      </div>
     </div>`).join('');
 }
 function addPillar(){ pillarsData.unshift({id:'p'+Date.now().toString(36),icon:'🚀',status:'',title:'',meta:'',price:'',eligibility:'',text:'',highlights:[],link:''}); renderPillars(pillarsData); }
