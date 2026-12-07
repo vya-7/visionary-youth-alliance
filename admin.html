@@ -133,7 +133,7 @@
       <fieldset>
         <legend>Programs section</legend>
         <label>Intro paragraph</label><textarea id="prog-lead"></textarea>
-        <label>Pillars (title / description / Google Form link)</label>
+        <label>Programs — the program at the TOP is shown first. The top 2 appear on the Home page; every program also gets its own page. A newly added program goes to the top automatically (use ▲ ▼ to reorder).</label>
         <div id="pillars-list"></div>
         <button type="button" class="btn-add" onclick="addPillar()">+ Add program</button>
       </fieldset>
@@ -211,6 +211,11 @@
       <fieldset>
         <legend>🏆 Member of the Month</legend>
         <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);font-size:.9rem;"><input type="checkbox" id="sp-enabled" style="width:auto"> Show on the home page</label>
+        <div style="background:#0b1b45;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 14px">
+          <div style="font-weight:600;margin-bottom:6px">🔗 Shareable page link — give this to everyone</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sp-link" readonly style="flex:1;min-width:200px;margin:0"><button type="button" class="btn-add" style="width:auto;margin:0;padding:8px 16px" onclick="copySpLink()">📋 Copy link</button><button type="button" class="btn-add" style="width:auto;margin:0;padding:8px 16px" onclick="window.open(document.getElementById('sp-link').value,'_blank')">👁 Open</button></div>
+          <p class="hint" style="margin:6px 0 0">The page shows the member below. Turn the box above on and press 💾 Save Changes first.</p>
+        </div>
         <label>Month label</label><input id="sp-month-in" placeholder="October 2026">
         <label>Name</label><input id="sp-name-in">
         <label>Role / institution</label><input id="sp-role-in" placeholder="e.g. Campus Ambassador, Dhaka College">
@@ -1938,10 +1943,12 @@ function renderPillars(pillars){
       <textarea style="grid-column:1/-1" placeholder="Description" onchange="pillarsData[${i}].text=this.value">${esc(p.text)}</textarea>
       <textarea style="grid-column:1/-1" placeholder="Highlights — one per line" onchange="pillarsData[${i}].highlights=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${esc((p.highlights||[]).join('\n'))}</textarea>
       <input style="grid-column:1/-1" value="${esc(p.link)}" placeholder="Google Form link (Register Now button)" onchange="pillarsData[${i}].link=this.value">
+      <button type="button" class="rm" style="background:#e8f0fe;color:#0a68c8" onclick="movePillar(${i},-1)">▲ up</button> <button type="button" class="rm" style="background:#e8f0fe;color:#0a68c8" onclick="movePillar(${i},1)">▼ down</button>
       <button type="button" class="rm" onclick="removePillar(${i})">✕ remove</button>
     </div>`).join('');
 }
-function addPillar(){ pillarsData.push({icon:'🚀',status:'',title:'',meta:'',price:'',eligibility:'',text:'',highlights:[],link:''}); renderPillars(pillarsData); }
+function addPillar(){ pillarsData.unshift({id:'p'+Date.now().toString(36),icon:'🚀',status:'',title:'',meta:'',price:'',eligibility:'',text:'',highlights:[],link:''}); renderPillars(pillarsData); }
+function movePillar(i,dir){ var j=i+dir; if(j<0||j>=pillarsData.length) return; var t=pillarsData[i]; pillarsData[i]=pillarsData[j]; pillarsData[j]=t; renderPillars(pillarsData); }
 function removePillar(i){ pillarsData.splice(i,1); renderPillars(pillarsData); }
 
 let quizSectorsData = [];
@@ -2379,7 +2386,7 @@ function buildData(){
     hero: { tag: document.getElementById('hero-tag').value, title: document.getElementById('hero-title').value, subtitle: document.getElementById('hero-sub').value },
     stats: collectGroup('stats'),
     about: { lead: document.getElementById('about-lead').value, cards: collectGroup('cards') },
-    programs: { lead: document.getElementById('prog-lead').value, pillars: pillarsData.filter(p=>p.title || p.text || p.link) },
+    programs: { lead: document.getElementById('prog-lead').value, pillars: pillarsData.filter(p=>p.title || p.text || p.link).map(p=>{ if(!p.id){ p.id=(String(p.title||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,''))||('p'+Date.now().toString(36)); } return p; }) },
     team: teamData.filter(m=>m.name || m.role),
     network: networkData.filter(n=>n.name && n.url),
     quizIntro: { title: document.getElementById('quiz-intro-title').value, lead: document.getElementById('quiz-intro-lead').value },
@@ -2411,6 +2418,10 @@ async function saveData(){
     status.className='err'; status.textContent='Save failed: '+e.message;
   }
 }
+
+function spLinkUrl(){ try{ return new URL('member-of-the-month.html', location.href).href; }catch(e){ return 'member-of-the-month.html'; } }
+async function copySpLink(){ const u=spLinkUrl(); try{ await navigator.clipboard.writeText(u); alert('Link copied:\n'+u); }catch(e){ prompt('Copy this link:',u); } }
+document.addEventListener('DOMContentLoaded',()=>{ const i=document.getElementById('sp-link'); if(i) i.value=spLinkUrl(); });
 </script>
 </body>
 </html>
