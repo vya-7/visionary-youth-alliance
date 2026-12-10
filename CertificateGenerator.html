@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertificateGenerator - Visionary Youth Alliance</title>
+  <!-- Firebase Authentication & Cloud Firestore -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsPDF CDN for PDF attachment option -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- JSZip CDN for Bulk ZIP Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: UI & Professional Cursive Certificate Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sacramento&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #080E21;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+    }
+    .vya-card {
+      background: linear-gradient(145deg, rgba(17, 28, 68, 0.92), rgba(11, 19, 43, 0.96));
+      border: 1px solid #243666;
+      backdrop-filter: blur(12px);
+    }
+    .vya-gradient {
+      background: linear-gradient(135deg, #3B82F6 0%, #7C3AED 100%);
+    }
+    .vya-gradient-hover:hover {
+      background: linear-gradient(135deg, #2563EB 0%, #6D28D9 100%);
+    }
+    /* Interactive Button Press & Tactile Feedback */
+    button, a[class*="rounded-xl"], label[for] {
+      cursor: pointer;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      position: relative;
+      z-index: 2;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+    }
+    button:hover, a[class*="rounded-xl"]:hover {
+      filter: brightness(1.08);
+    }
+    button:active, a[class*="rounded-xl"]:active {
+      transform: scale(0.95) translateY(1px);
+      filter: brightness(0.94);
+    }
+    button:focus-visible {
+      outline: 2px solid #60A5FA;
+      outline-offset: 2px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1E2E5C;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3B82F6, #7C3AED);
+      border: 2px solid #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3B82F6, #7C3AED);
+      border: 2px solid #FFFFFF;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- =======================================================================
+       VYA ADMIN LOGIN GATE (#loginGate)
+       ======================================================================= -->
+  <div id="loginGate" class="h-[100dvh] w-full overflow-hidden overscroll-none touch-none flex flex-col justify-between px-4 py-6">
+    <div></div>
+
+    <div class="max-w-md w-full mx-auto vya-card rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <!-- Gradient VYA Badge -->
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div class="w-16 h-16 rounded-2xl vya-gradient flex items-center justify-center shadow-lg shadow-blue-600/30 border border-white/15">
+          <span class="font-display font-extrabold text-2xl tracking-tight text-white">VYA</span>
+        </div>
+
+        <div>
+          <h1 class="font-display font-extrabold text-xl text-white">VYA Admin Login</h1>
+          <p class="text-xs text-slate-400 mt-1">Sign in to access CertificateGenerator &amp; Auto-Mail Studio</p>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="loginEmail" class="block text-xs font-semibold text-slate-300">Email</label>
+          <input id="loginEmail" type="email" required autocomplete="off"
+                 placeholder="Enter admin email"
+                 class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginPassword" class="block text-xs font-semibold text-slate-300">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="off"
+                 placeholder="Enter admin password"
+                 class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="rememberMeCheckbox" type="checkbox" checked
+                   class="w-4 h-4 accent-blue-500 rounded cursor-pointer" />
+            <span>Remember me</span>
+          </label>
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs text-red-400 bg-red-950/60 border border-red-500/30 rounded-lg px-3 py-2"></p>
+
+        <button type="submit"
+                class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-xs sm:text-sm font-bold text-white border border-blue-400/25">
+          Login
+        </button>
+      </form>
+    </div>
+
+    <footer class="text-center pt-4">
+      <p class="text-xs text-slate-400 tracking-wide">
+        Built by - <span class="font-semibold text-slate-200">AB Abdullah</span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       MAIN APPLICATION (#mainApp)
+       ======================================================================= -->
+  <div id="mainApp" class="hidden relative z-10 min-h-screen flex-col pointer-events-auto">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-[#243666] bg-[#0B132B]/95 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <!-- Gradient VYA Badge -->
+          <div class="w-12 h-12 rounded-2xl vya-gradient flex items-center justify-center shadow-lg shadow-blue-600/25 border border-white/15 shrink-0">
+            <span class="font-display font-extrabold text-lg tracking-tight text-white">VYA</span>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display font-extrabold text-lg sm:text-xl text-white tracking-tight leading-tight">
+                Visionary Youth Alliance
+              </h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                Where Vision Meets Action
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              CertificateGenerator • Bulk QR Verification &amp; Automated Email Studio
+            </p>
+          </div>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-2">
+          <a href="https://vya-7.github.io/visionary-youth-alliance/" target="_blank" rel="noopener"
+             class="px-3.5 py-2 rounded-xl bg-[#111C44] hover:bg-[#1A2B63] border border-[#243666] text-xs font-semibold text-slate-200 transition">
+            Main Website
+          </a>
+          <a href="https://vya-7.github.io/visionary-youth-alliance/admin.html" target="_blank" rel="noopener"
+             class="px-3.5 py-2 rounded-xl bg-[#111C44] hover:bg-[#1A2B63] border border-[#243666] text-xs font-semibold text-slate-200 transition">
+            Admin Panel
+          </a>
+          <button type="button" onclick="handleLogout()"
+                  class="px-3.5 py-2 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold text-red-200 transition">
+            Logout
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Inline Notification Banner -->
+    <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+      <div id="toastInner" class="rounded-xl px-4 py-3 text-xs font-medium flex items-center justify-between gap-3 border bg-blue-950/70 border-blue-500/40 text-blue-200">
+        <span id="toastMessage"></span>
+        <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1.5">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- STEP 1: Verification & Event Metadata (Database Only • Never Printed on Certificate) -->
+      <section class="vya-card rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="border-b border-[#243666] pb-3.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">STEP 1</span>
+          <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
+            <h2 class="font-display font-bold text-base sm:text-lg text-white">Verification &amp; Event Metadata</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">
+              For QR Verification Database Only • Never Printed on Certificate
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Action / Description Line -->
+          <div class="space-y-2">
+            <label for="actionTextInput" class="block text-xs font-semibold text-slate-300">Action / Description Line</label>
+            <input id="actionTextInput" type="text" value="has successfully participated in"
+                   placeholder="e.g., has worked as a Campus Ambassador"
+                   class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setFieldValue('actionTextInput', 'has successfully participated in')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                has successfully participated in
+              </button>
+              <button type="button" onclick="setFieldValue('actionTextInput', 'has worked as a Campus Ambassador')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                has worked as a Campus Ambassador
+              </button>
+              <button type="button" onclick="setFieldValue('actionTextInput', 'has achieved excellence in')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                has achieved excellence in
+              </button>
+            </div>
+          </div>
+
+          <!-- Event Name -->
+          <div class="space-y-2">
+            <label for="eventNameInput" class="block text-xs font-semibold text-slate-300">Event Name</label>
+            <input id="eventNameInput" type="text" value="Mishqatul Ilm Season-1"
+                   placeholder="Enter event name"
+                   class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setFieldValue('eventNameInput', 'Mishqatul Ilm Season-1')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                Mishqatul Ilm Season-1
+              </button>
+              <button type="button" onclick="setFieldValue('eventNameInput', 'DECODE 71')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                DECODE 71
+              </button>
+            </div>
+          </div>
+
+          <!-- Role / Badge -->
+          <div class="space-y-2">
+            <label for="roleBadgeInput" class="block text-xs font-semibold text-slate-300">Role / Badge</label>
+            <input id="roleBadgeInput" type="text" value="Participant"
+                   placeholder="e.g., Participant, Champion, Winner"
+                   class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setFieldValue('roleBadgeInput', 'Participant')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                Participant
+              </button>
+              <button type="button" onclick="setFieldValue('roleBadgeInput', 'Champion')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                Champion
+              </button>
+              <button type="button" onclick="setFieldValue('roleBadgeInput', 'Winner')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                Winner
+              </button>
+              <button type="button" onclick="setFieldValue('roleBadgeInput', 'Campus Ambassador')"
+                      class="px-2.5 py-1 rounded-lg bg-[#080E21] hover:bg-[#192859] border border-[#243666] text-[10px] text-slate-300 transition">
+                Campus Ambassador
+              </button>
+            </div>
+          </div>
+
+          <!-- Issued Date -->
+          <div class="space-y-2">
+            <label for="issuedDateInput" class="block text-xs font-semibold text-slate-300">Issued Date</label>
+            <input id="issuedDateInput" type="text" value="30 October 2026"
+                   placeholder="e.g., 30 October 2026"
+                   class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+            <p class="text-[11px] text-slate-400">Stored in the verification record for QR lookup.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Upload Recipients & Certificate Design -->
+      <section class="vya-card rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="border-b border-[#243666] pb-3.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">STEP 2</span>
+          <h2 class="font-display font-bold text-base sm:text-lg text-white mt-0.5">Upload Recipients &amp; Certificate Design</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <!-- Left Card: Upload Name & Email File + Create Single Certificate -->
+          <div class="rounded-2xl bg-[#080E21] border border-[#243666] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white">Recipient List (Name; Email Optional)</span>
+            </div>
+            <label for="recipientsFileInput"
+                   class="flex flex-col items-center justify-center w-full py-4 px-4 rounded-xl border border-dashed border-[#2B407A] hover:border-blue-500 bg-[#0F172A]/80 cursor-pointer transition text-center">
+              <span id="recipientsFileLabel" class="text-xs font-medium text-slate-200">
+                Choose CSV or TXT file (Name only, or Name + Email)
+              </span>
+              <span class="text-[11px] text-slate-400 mt-1">One name per line; email column is optional</span>
+              <input id="recipientsFileInput" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" onchange="handleRecipientsUpload(event)" />
+            </label>
+
+            <!-- Create Single Certificate (Below CSV Upload Option) -->
+            <div class="pt-3 border-t border-[#243666]/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-blue-300">Create Single Certificate</span>
+                <span class="text-[10px] text-slate-400">Add 1 recipient directly</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="singleRecipientName" type="text" placeholder="Recipient Name"
+                       class="w-full rounded-xl bg-[#0F172A] border border-[#243666] focus:border-blue-500 focus:outline-none px-3 py-2 text-xs text-white" />
+                <input id="singleRecipientEmail" type="email" placeholder="Recipient Email (optional)"
+                       class="w-full rounded-xl bg-[#0F172A] border border-[#243666] focus:border-blue-500 focus:outline-none px-3 py-2 text-xs text-white" />
+              </div>
+              <button type="button" id="btnAddSingleRecipient" onclick="addSingleRecipient()"
+                      class="w-full py-2 px-3 rounded-xl bg-[#111C44] hover:bg-[#192859] border border-blue-500/40 text-xs font-semibold text-blue-200 flex items-center justify-center gap-1.5">
+                <span>+</span>
+                <span>Add Single Recipient</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Card: Upload Certificate Design -->
+          <div class="rounded-2xl bg-[#080E21] border border-[#243666] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white">Certificate Design Image</span>
+            </div>
+            <label for="designFileInput"
+                   class="flex flex-col items-center justify-center w-full py-4 px-4 rounded-xl border border-dashed border-[#2B407A] hover:border-purple-500 bg-[#0F172A]/80 cursor-pointer transition text-center">
+              <span id="designFileLabel" class="text-xs font-medium text-slate-200">
+                Choose PNG, JPG, or WebP certificate design
+              </span>
+              <span class="text-[11px] text-slate-400 mt-1">Only Name, QR Code &amp; Unique ID are placed on the image</span>
+              <input id="designFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleDesignUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Generate Codes & QR (Top) + Cancel Button (Below Generate Button) -->
+        <div class="pt-1 flex flex-col items-end gap-2">
+          <button type="button" id="btnGenerateCodes" onclick="generateCodesAndRegister()"
+                  class="w-full sm:w-64 px-6 py-3 rounded-xl vya-gradient vya-gradient-hover text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 border border-white/15 flex items-center justify-center gap-2">
+            <span id="btnGenerateCodesIcon">⚡</span>
+            <span id="btnGenerateCodesText">Generate Codes &amp; QR</span>
+          </button>
+          <button type="button" id="btnCancelCodes" onclick="cancelCodesGeneration()"
+                  class="w-full sm:w-64 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-600 active:bg-red-600 border border-red-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-red-600/30 flex items-center justify-center gap-1.5">
+            <span>✕</span>
+            <span>Cancel</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Live Certificate Preview & Overlay Controls (Name, QR Code, Unique ID ONLY) -->
+      <section class="vya-card rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: Live Certificate Preview -->
+          <div class="lg:col-span-7 rounded-2xl bg-[#080E21]/70 border border-[#243666] p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">STEP 3</span>
+                <h2 class="font-display font-bold text-base sm:text-lg text-white">Live Preview &amp; Overlay Controls</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="previewRecipientSelect" onchange="renderLivePreview()"
+                        class="rounded-xl bg-[#080E21] border border-[#243666] px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none max-w-[200px]">
+                  <option value="-1">Default Preview</option>
+                </select>
+
+              </div>
+            </div>
+
+            <div class="w-full rounded-xl overflow-hidden border border-[#243666] bg-[#080E21] flex items-center justify-center">
+              <canvas id="certCanvas" class="w-full h-auto block cursor-grab active:cursor-grabbing"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span class="truncate">QR Verification Link: <code id="qrTargetPreview" class="text-blue-300">https://vya-7.github.io/visionary-youth-alliance/verify.html?id=VYA-ABCD-1234</code></span>
+              <button type="button" onclick="resetOverlayPositions()" class="text-blue-400 hover:underline font-medium shrink-0">
+                Reset Positions
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: 3-Tab Overlay Settings (Name, QR Code, Unique ID ONLY) -->
+          <div class="lg:col-span-5 rounded-2xl bg-[#080E21]/70 border border-[#243666] p-4 space-y-4">
+            <!-- 3-Tab Selector: Name, QR Code, Unique ID -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#080E21] border border-[#243666]">
+              <button type="button" id="tab_name" onclick="selectLayerTab('name')"
+                      class="py-2 rounded-lg text-xs font-semibold vya-gradient text-white transition">
+                Name
+              </button>
+              <button type="button" id="tab_qr" onclick="selectLayerTab('qr')"
+                      class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                QR Code
+              </button>
+              <button type="button" id="tab_code" onclick="selectLayerTab('code')"
+                      class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                Unique ID
+              </button>
+            </div>
+
+            <!-- Active Layer Settings Box -->
+            <div class="rounded-xl bg-[#080E21] border border-[#243666] p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <span id="layerPanelTitle" class="text-xs font-bold text-white">Recipient Name Settings</span>
+                <label class="flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer select-none">
+                  <input id="layerVisibleCheckbox" type="checkbox" checked onchange="toggleLayerVisibility(this.checked)"
+                         class="w-4 h-4 accent-blue-500 rounded cursor-pointer" />
+                  <span>Print on Image</span>
+                </label>
+              </div>
+
+              <!-- Font Selector (Cursive for Name tab, Standard Fonts for Unique ID tab) -->
+              <div id="fontFamilyControlGroup" class="space-y-1.5">
+                <label id="fontSelectorLabel" for="selectFontFamily" class="block text-xs text-slate-300">Cursive Font Style</label>
+                <select id="selectFontFamily" onchange="handleFontFamilyChange()"
+                        class="w-full rounded-xl bg-[#111C44] border border-[#243666] focus:border-blue-500 focus:outline-none px-3 py-2 text-xs text-white">
+                  <option value='"Great Vibes", cursive'>Great Vibes (Royal Calligraphy)</option>
+                  <option value='"Alex Brush", cursive'>Alex Brush (Classic Formal Script)</option>
+                  <option value='"Allura", cursive'>Allura (Elegant Certificate Script)</option>
+                  <option value='"Pinyon Script", cursive'>Pinyon Script (Aristocratic Cursive)</option>
+                  <option value='"Dancing Script", cursive'>Dancing Script (Modern Flowing Script)</option>
+                  <option value='"Sacramento", cursive'>Sacramento (Fine Monoline Cursive)</option>
+                </select>
+              </div>
+
+              <!-- Horizontal Position X (Full 0% - 100%) -->
+              <div>
+                <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                  <span>Horizontal Position (X)</span>
+                  <span id="labelPosX" class="font-mono text-blue-300">50%</span>
+                </div>
+                <input id="sliderPosX" type="range" min="0" max="100" step="0.5" value="50" class="w-full" oninput="handleLayerSliderChange()" />
+              </div>
+
+              <!-- Vertical Position Y (Full 0% - 100%) -->
+              <div>
+                <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                  <span>Vertical Position (Y)</span>
+                  <span id="labelPosY" class="font-mono text-blue-300">48.5%</span>
+                </div>
+                <input id="sliderPosY" type="range" min="0" max="100" step="0.5" value="48.5" class="w-full" oninput="handleLayerSliderChange()" />
+              </div>
+
+              <!-- Font Size / QR Size -->
+              <div>
+                <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                  <span id="sizeSliderTitle">Font Size</span>
+                  <span id="labelSize" class="font-mono text-blue-300">58px</span>
+                </div>
+                <input id="sliderSize" type="range" min="12" max="260" value="58" class="w-full" oninput="handleLayerSliderChange()" />
+              </div>
+
+              <!-- Opacity (0 - 100%) -->
+              <div>
+                <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                  <span>Opacity</span>
+                  <span id="labelOpacity" class="font-mono text-purple-300">100%</span>
+                </div>
+                <input id="sliderOpacity" type="range" min="0" max="100" value="100" class="w-full" oninput="handleLayerSliderChange()" />
+              </div>
+
+              <!-- Color Picker -->
+              <div id="colorControlGroup" class="flex items-center justify-between pt-3 border-t border-[#243666]">
+                <span class="text-xs text-slate-300">Color</span>
+                <div class="flex items-center gap-2.5">
+                  <input id="inputLayerColor" type="color" value="#14532D"
+                         class="h-8 w-12 rounded-lg bg-[#111C44] border border-[#243666] cursor-pointer" oninput="handleLayerColorChange()" />
+                  <span id="labelLayerColor" class="text-xs font-mono text-slate-300">#14532D</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Certificates (Top) + Cancel Button (Below Generate Button) -->
+        <div class="border-t border-[#243666] pt-4 flex flex-wrap items-start justify-between gap-3">
+          <p class="text-xs text-slate-400">
+            Finalize overlay positions &amp; generate personalized certificates for all recipients in the list.
+          </p>
+          <div class="w-full sm:w-64 flex flex-col gap-2">
+            <button type="button" id="btnGenerateCerts" onclick="generateAllCertificatesBatch()"
+                    class="w-full px-6 py-3 rounded-xl vya-gradient vya-gradient-hover text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 border border-white/15 flex items-center justify-center gap-2">
+              <span id="btnGenerateCertsIcon">🎓</span>
+              <span id="btnGenerateCertsText">Generate Certificates</span>
+            </button>
+            <button type="button" id="btnCancelCerts" onclick="cancelCertificatesGeneration()"
+                    class="w-full px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-600 active:bg-red-600 border border-red-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-red-600/30 flex items-center justify-center gap-1.5">
+              <span>✕</span>
+              <span>Cancel</span>
+            </button>
+          </div>
+        </div>
+
+<!-- Bulk Download All Files Bar (Bottom of Section) -->
+        <div class="pt-3 border-t border-[#243666] flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-slate-400">
+            Download all generated certificates together as a single <span class="text-slate-200 font-semibold">.zip</span> archive.
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <select id="bulkDownloadFormatSelect"
+                    class="rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-white">
+              <option value="PNG">PNG Images (.png)</option>
+              <option value="PDF">PDF Documents (.pdf)</option>
+            </select>
+            <button type="button" id="btnDownloadAllFiles" onclick="downloadAllCertificatesZip()"
+                    class="px-5 py-2.5 rounded-xl vya-gradient vya-gradient-hover text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/25 border border-white/15 flex items-center justify-center gap-2">
+              <span id="btnDownloadAllIcon">📦</span>
+              <span id="btnDownloadAllText">Download All Files</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: Auto-Send Certificates to Email -->
+      <section class="vya-card rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="border-b border-[#243666] pb-3.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">STEP 4</span>
+          <h2 class="font-display font-bold text-base sm:text-lg text-white mt-0.5">Auto-Send Certificates to Email</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Sends one email per recipient in the CSV list using the same Subject and Body with their individual certificate attached.
+          </p>
+        </div>
+
+        <!-- Apps Script URL, Attachment Format, Email Subject & Email Body -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 space-y-1.5">
+            <label for="webhookUrlInput" class="block text-xs font-semibold text-slate-300">
+              Google Apps Script Web App URL
+            </label>
+            <input id="webhookUrlInput" type="url"
+                   placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"
+                   class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+          </div>
+
+          <div class="lg:col-span-4 space-y-1.5">
+            <label for="attachmentFormatSelect" class="block text-xs font-semibold text-slate-300">
+              Attachment Format
+            </label>
+            <select id="attachmentFormatSelect"
+                    class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white">
+              <option value="PDF">PDF Document (.pdf)</option>
+              <option value="PNG">PNG Image (.png)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-12 space-y-1.5">
+            <label for="emailSubjectInput" class="block text-xs font-semibold text-slate-300">
+              Email Subject
+            </label>
+            <input id="emailSubjectInput" type="text"
+                   value="Your Official Certificate — Visionary Youth Alliance"
+                   placeholder="Enter email subject"
+                   class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white" />
+          </div>
+
+          <div class="lg:col-span-12 space-y-1.5">
+            <label for="emailBodyInput" class="block text-xs font-semibold text-slate-300">
+              Email Body
+            </label>
+            <textarea id="emailBodyInput" rows="4"
+                      placeholder="Write the email body..."
+                      class="w-full rounded-xl bg-[#080E21] border border-[#243666] focus:border-blue-500 focus:outline-none px-3.5 py-2.5 text-xs text-white leading-relaxed">Congratulations! Please find attached your official certificate from Visionary Youth Alliance.
+
+You can verify the authenticity of this certificate anytime using the QR code or Unique Certificate ID printed on your certificate.
+
+Warm regards,
+Visionary Youth Alliance (VYA)</textarea>
+          </div>
+        </div>
+
+        <!-- Start Auto-Sending Emails (Top) + Cancel Button (Below Start Button, Above Status Table) -->
+        <div class="flex flex-col items-end gap-2">
+          <button type="button" id="startEmailBatchBtn" onclick="startSequentialEmailDispatch()"
+                  class="w-full sm:w-64 px-6 py-3 rounded-xl vya-gradient vya-gradient-hover text-xs sm:text-sm font-bold text-white shadow-lg shadow-purple-700/30 hover:shadow-purple-500/50 border border-white/15 flex items-center justify-center gap-2">
+            <span id="startEmailBatchIcon">✉️</span>
+            <span id="startEmailBatchText">Start Auto-Sending Emails</span>
+          </button>
+          <button type="button" id="cancelEmailBatchBtn" onclick="cancelSequentialEmailDispatch()"
+                  class="w-full sm:w-64 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-600 active:bg-red-600 border border-red-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-red-600/30 flex items-center justify-center gap-1.5">
+            <span>✕</span>
+            <span>Cancel</span>
+          </button>
+        </div>
+
+        <!-- Sequential Dispatch Progress Bar -->
+        <div id="dispatchProgressBox" class="hidden rounded-xl bg-[#080E21] border border-[#243666] p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="dispatchProgressLabel" class="font-semibold text-blue-300">Preparing dispatch...</span>
+            <span id="dispatchProgressCount" class="font-mono text-slate-300">0 / 0</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#111C44] overflow-hidden">
+            <div id="dispatchProgressBar" class="h-full vya-gradient transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Recipients Table with 2 Status Columns: Cert Status & Mail Status -->
+        <div class="overflow-x-auto rounded-xl border border-[#243666]">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#080E21] border-b border-[#243666] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3.5">#</th>
+                <th class="py-3 px-3.5">Name</th>
+                <th class="py-3 px-3.5">Email</th>
+                <th class="py-3 px-3.5">Unique ID</th>
+                <th class="py-3 px-3.5">Cert Status</th>
+                <th class="py-3 px-3.5">Mail Status</th>
+                <th class="py-3 px-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="recipientsTableBody" class="divide-y divide-[#243666]/70 text-xs bg-[#0B132B]/60">
+              <tr>
+                <td colspan="7" class="py-6 px-4 text-center text-slate-400">
+                  Upload a CSV/TXT recipient list or add a single recipient in Step 2 and click <span class="text-blue-300 font-semibold">Generate Codes &amp; QR</span>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#243666] bg-[#0B132B] py-4 px-4 text-center">
+      <p class="text-xs text-slate-400 tracking-wide">
+        Built by - <span class="font-semibold text-slate-200">AB Abdullah</span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Hidden Offscreen Container for QRCode.js Rendering -->
+  <div id="offscreenQrBox" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // Core Application State, Constants & Authentication
+    // =========================================================================
+    // Firebase project shared with the VYA certificate verification page.
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJfXWIdIx3Ukpot_5D419nZHG9x1RVtWQ",
+      authDomain: "vya-web.firebaseapp.com",
+      projectId: "vya-web",
+      storageBucket: "vya-web.firebasestorage.app",
+      messagingSenderId: "809021745111",
+      appId: "1:809021745111:web:97d25f5a0477ccfb24cd92"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const VERIFY_BASE_URL = 'https://vya-7.github.io/visionary-youth-alliance/verify.html?id=';
+
+    const appState = {
+      uploadedRows: [],
+      generatedRecords: [],
+      customDesignImg: null,
+      activeTab: 'name',
+      draggingLayer: null,
+      isGeneratingCerts: false,
+      cancelCertsRequested: false,
+      isDispatching: false,
+      cancelDispatchRequested: false,
+      layers: {
+        name: { visible: true, x: 50, y: 48.5, size: 58, opacity: 100, color: '#14532D', fontFamily: '"Great Vibes", cursive' },
+        qr:   { visible: true, x: 50, y: 81.5, size: 92, opacity: 100, color: '#080E21', fontFamily: 'monospace' },
+        code: { visible: true, x: 50, y: 97,   size: 16, opacity: 100, color: '#14532D', fontFamily: 'monospace' }
+      }
+    };
+
+    async function handleAdminLogin(event) {
+      if (event) event.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginErrorMsg');
+      const submitBtn = document.querySelector('#loginForm button[type="submit"]');
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+      try {
+        const rememberMe = document.getElementById('rememberMeCheckbox')?.checked;
+        await auth.setPersistence(
+          rememberMe ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION
+        );
+        await auth.signInWithEmailAndPassword(email, password);
+        document.getElementById('loginPassword').value = '';
+      } catch (error) {
+        const messages = {
+          'auth/invalid-credential': 'Incorrect email or password.',
+          'auth/user-not-found': 'No admin account found with this email.',
+          'auth/wrong-password': 'Incorrect email or password.',
+          'auth/invalid-email': 'Please enter a valid email address.',
+          'auth/too-many-requests': 'Too many attempts. Please try again later.'
+        };
+        errorEl.textContent = messages[error.code] || 'Login failed. Please check your connection and try again.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Login';
+      }
+    }
+
+    function showMainApp() {
+      const loginGate = document.getElementById('loginGate');
+      const mainApp = document.getElementById('mainApp');
+      loginGate.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      mainApp.classList.add('flex');
+      renderLivePreview();
+    }
+
+    async function handleLogout() {
+      try {
+        await auth.signOut();
+      } catch (error) {
+        showToast('Could not log out. Please try again.', 'error');
+      }
+    }
+
+    function requireAdminAuth() {
+      if (auth.currentUser) return true;
+      showToast('Please sign in again to continue.', 'error');
+      return false;
+    }
+
+    // =========================================================================
+    // Inline Toast Notification Banner
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !inner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      inner.className = 'rounded-xl px-4 py-3 text-xs font-medium flex items-center justify-between gap-3 border ';
+      if (type === 'error') {
+        inner.className += 'bg-red-950/85 border-red-500/40 text-red-200';
+      } else if (type === 'success') {
+        inner.className += 'bg-emerald-950/85 border-emerald-500/40 text-emerald-200';
+      } else {
+        inner.className += 'bg-blue-950/85 border-blue-500/40 text-blue-200';
+      }
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // Tactile Button State Feedback Helper
+    // =========================================================================
+    function flashButtonFeedback(btnId, textId, iconId, activeLabel, activeIcon, restoreLabel, restoreIcon, isSuccess = true) {
+      const btn = document.getElementById(btnId);
+      const textEl = document.getElementById(textId);
+      const iconEl = document.getElementById(iconId);
+      if (!btn || !textEl) return;
+
+      textEl.textContent = activeLabel;
+      if (iconEl) iconEl.textContent = activeIcon;
+
+      if (isSuccess) {
+        btn.classList.remove('vya-gradient', 'vya-gradient-hover');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+      }
+
+      setTimeout(() => {
+        textEl.textContent = restoreLabel;
+        if (iconEl) iconEl.textContent = restoreIcon;
+        if (isSuccess) {
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+          btn.classList.add('vya-gradient', 'vya-gradient-hover');
+        }
+      }, 1600);
+    }
+
+    // =========================================================================
+    // Step 1: Metadata Preset Helper
+    // =========================================================================
+    function setFieldValue(inputId, value) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = value;
+        el.classList.add('ring-2', 'ring-blue-400', 'border-blue-400');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-blue-400', 'border-blue-400'), 450);
+      }
+    }
+
+    // =========================================================================
+    // Step 2: CSV / TXT Upload, Single Certificate Recipient & Design Helpers
+    // =========================================================================
+    function parseRecipientsText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const parsed = [];
+      lines.forEach((line, idx) => {
+        const delimiter = line.includes('\t') ? '\t' : ',';
+        const parts = line.split(delimiter).map(item => item.replace(/^["']|["']$/g, '').trim());
+        if (parts.length < 2) return;
+
+        const name = parts[0];
+        const email = parts[1] || '';
+
+        if (idx === 0 && name.toLowerCase() === 'name') {
+          return;
+        }
+        if (name) {
+          parsed.push({ name, email });
+        }
+      });
+      return parsed;
+    }
+
+    function handleRecipientsUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const rows = parseRecipientsText(String(e.target.result || ''));
+          if (rows.length === 0) {
+            showToast('No valid Name, Email rows found in the uploaded file.', 'error');
+            return;
+          }
+          appState.uploadedRows = rows;
+          appState.generatedRecords = [];
+          document.getElementById('recipientsFileLabel').textContent = `Loaded: ${file.name} (${rows.length} recipients)`;
+          populatePreviewDropdownFromUploaded();
+          renderPendingRowsTable();
+          renderLivePreview();
+          showToast(`Loaded ${rows.length} recipients. Click "Generate Codes & QR" to create records.`, 'info');
+        } catch (err) {
+          showToast('Unable to read the uploaded file. Please check the CSV/TXT format.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function addSingleRecipient() {
+      const nameInput = document.getElementById('singleRecipientName');
+      const emailInput = document.getElementById('singleRecipientEmail');
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+
+      if (!name) {
+        showToast('Please enter the recipient name.', 'error');
+        nameInput.focus();
+        return;
+      }
+      if (email && !email.includes('@')) {
+        showToast('Please enter a valid email or leave it blank.', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      appState.uploadedRows.push({ name, email });
+      appState.generatedRecords = [];
+      nameInput.value = '';
+      emailInput.value = '';
+
+      document.getElementById('recipientsFileLabel').textContent = `${appState.uploadedRows.length} recipient(s) queued`;
+      populatePreviewDropdownFromUploaded();
+      renderPendingRowsTable();
+      renderLivePreview();
+      showToast(`Added "${name}" (${email}). Click "Generate Codes & QR" below.`, 'success');
+    }
+
+    function handleDesignUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          appState.customDesignImg = img;
+          document.getElementById('designFileLabel').textContent = `Template: ${file.name} (${img.width}×${img.height}px)`;
+          renderLivePreview();
+          showToast('Certificate design loaded onto Live Preview.', 'success');
+        };
+        img.onerror = () => {
+          showToast('Could not load the selected image file.', 'error');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // Generate Unique VYA Codes & Cancel (Step 2)
+    // =========================================================================
+    function createUniqueVyaCode(existingSet) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      do {
+        let part1 = '';
+        let part2 = '';
+        for (let i = 0; i < 4; i++) {
+          part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+          part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        code = `VYA-${part1}-${part2}`;
+      } while (existingSet.has(code));
+      existingSet.add(code);
+      return code;
+    }
+
+    async function generateCodesAndRegister() {
+      if (!requireAdminAuth()) return;
+      if (!appState.uploadedRows || appState.uploadedRows.length === 0) {
+        showToast('Please upload a CSV/TXT file or add a single recipient first.', 'error');
+        return;
+      }
+
+      const actionText = document.getElementById('actionTextInput').value.trim() || 'has successfully participated in';
+      const eventName = document.getElementById('eventNameInput').value.trim() || 'Mishqatul Ilm Season-1';
+      const role = document.getElementById('roleBadgeInput').value.trim() || 'Participant';
+      const issuedDate = document.getElementById('issuedDateInput').value.trim() || '30 October 2026';
+      const generateBtn = document.getElementById('btnGenerateCodes');
+      const generateText = document.getElementById('btnGenerateCodesText');
+      const totalRows = appState.uploadedRows.length;
+      generateBtn.disabled = true;
+      generateText.textContent = `Generating 0/${totalRows}...`;
+
+      try {
+        const usedCodes = new Set();
+        const records = [];
+
+        // Check every generated ID against Firestore before using it.
+        for (let i = 0; i < totalRows; i++) {
+          const row = appState.uploadedRows[i];
+          generateText.textContent = `Generating ${i + 1}/${totalRows}...`;
+          let code;
+          let exists = true;
+          while (exists) {
+            code = createUniqueVyaCode(usedCodes);
+            const existingDoc = await db.collection('certificates').doc(code).get();
+            exists = existingDoc.exists;
+          }
+          const verifyUrl = `${VERIFY_BASE_URL}${encodeURIComponent(code)}`;
+          records.push({
+            name: row.name,
+            email: row.email || '',
+            code,
+            verifyUrl,
+            actionText,
+            eventName,
+            role,
+            issuedDate,
+            certStatus: 'Pending',
+            mailStatus: 'Not Sent'
+          });
+        }
+
+        // Firestore batch writes are limited to 500 operations; use safe chunks.
+        for (let i = 0; i < records.length; i += 450) {
+          const batch = db.batch();
+          records.slice(i, i + 450).forEach(rec => {
+            const ref = db.collection('certificates').doc(rec.code);
+            batch.set(ref, {
+              name: rec.name,
+              title: rec.eventName,
+              date: rec.issuedDate,
+              phrase: rec.actionText,
+              position: rec.role,
+              email: rec.email,
+              type: 'certificate',
+              revoked: false,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          });
+          await batch.commit();
+        }
+
+        appState.generatedRecords = records;
+        const selectEl = document.getElementById('previewRecipientSelect');
+        selectEl.innerHTML = '';
+        appState.generatedRecords.forEach((rec, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = `${idx + 1}. ${rec.name} (${rec.code})`;
+          selectEl.appendChild(opt);
+        });
+
+        renderGeneratedRecordsTable();
+        renderLivePreview();
+        flashButtonFeedback(
+          'btnGenerateCodes', 'btnGenerateCodesText', 'btnGenerateCodesIcon',
+          `Generated ${appState.generatedRecords.length} Records!`, '✓',
+          'Generate Codes & QR', '⚡', true
+        );
+        showToast(`Generated ${records.length} certificate records. QR verification is ready.`, 'success');
+      } catch (error) {
+        console.error('Firestore certificate registration failed:', error);
+        showToast('Could not generate certificate records. Check Firebase Authentication and Firestore Security Rules.', 'error');
+        generateText.textContent = 'Generate Codes & QR';
+      } finally {
+        generateBtn.disabled = false;
+      }
+    }
+
+    function cancelCodesGeneration() {
+      if (!appState.generatedRecords.length && !appState.uploadedRows.length) {
+        showToast('Nothing to cancel in Step 2.', 'info');
+        return;
+      }
+      appState.generatedRecords = [];
+      if (appState.uploadedRows.length) {
+        populatePreviewDropdownFromUploaded();
+        renderPendingRowsTable();
+      } else {
+        const selectEl = document.getElementById('previewRecipientSelect');
+        selectEl.innerHTML = '<option value="-1">Default Preview</option>';
+        resetTablePlaceholder();
+      }
+      renderLivePreview();
+      showToast('Cancelled generated Codes & QR records.', 'error');
+    }
+
+    // =========================================================================
+    // Generate Certificates Batch & Cancel (Step 3 Buttons)
+    // =========================================================================
+    async function generateAllCertificatesBatch() {
+      if (!requireAdminAuth()) return;
+      if (appState.isGeneratingCerts) return;
+
+      if (!appState.generatedRecords || appState.generatedRecords.length === 0) {
+        showToast('Please add recipients and click "Generate Codes & QR" in Step 2 first.', 'error');
+        return;
+      }
+
+      appState.isGeneratingCerts = true;
+      appState.cancelCertsRequested = false;
+
+      const btn = document.getElementById('btnGenerateCerts');
+      const textEl = document.getElementById('btnGenerateCertsText');
+      const iconEl = document.getElementById('btnGenerateCertsIcon');
+      btn.disabled = true;
+      iconEl.textContent = '⏳';
+
+      const offscreen = document.createElement('canvas');
+      let createdCount = 0;
+
+      for (let i = 0; i < appState.generatedRecords.length; i++) {
+        if (appState.cancelCertsRequested) {
+          break;
+        }
+        const rec = appState.generatedRecords[i];
+        textEl.textContent = `Creating ${i + 1}/${appState.generatedRecords.length}...`;
+        drawCertificateToCanvas(offscreen, rec);
+        rec.certStatus = 'Created';
+        createdCount++;
+        renderGeneratedRecordsTable();
+        await sleep(80);
+      }
+
+      const wasCancelled = appState.cancelCertsRequested;
+      appState.isGeneratingCerts = false;
+      appState.cancelCertsRequested = false;
+      btn.disabled = false;
+
+      renderLivePreview();
+
+      if (wasCancelled) {
+        textEl.textContent = 'Generate Certificates';
+        iconEl.textContent = '🎓';
+        showToast(`Certificate generation cancelled (${createdCount} created before cancel).`, 'error');
+      } else {
+        flashButtonFeedback(
+          'btnGenerateCerts',
+          'btnGenerateCertsText',
+          'btnGenerateCertsIcon',
+          `Created ${createdCount} Certificates!`,
+          '✓',
+          'Generate Certificates',
+          '🎓',
+          true
+        );
+        showToast(`Successfully generated ${createdCount} certificates (Created).`, 'success');
+      }
+    }
+
+    function cancelCertificatesGeneration() {
+      if (appState.isGeneratingCerts) {
+        appState.cancelCertsRequested = true;
+        showToast('Stopping certificate generation...', 'error');
+        return;
+      }
+      if (!appState.generatedRecords.length) {
+        showToast('No generated certificates to cancel.', 'info');
+        return;
+      }
+      appState.generatedRecords.forEach(rec => {
+        rec.certStatus = 'Pending';
+      });
+      renderGeneratedRecordsTable();
+      showToast('Cancelled certificate status back to Pending.', 'error');
+    }
+
+    // =========================================================================
+    // Table Rendering (Separate Cert Status & Mail Status Columns)
+    // =========================================================================
+    function resetTablePlaceholder() {
+      const tbody = document.getElementById('recipientsTableBody');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-6 px-4 text-center text-slate-400">
+            Upload a CSV/TXT recipient list or add a single recipient in Step 2 and click <span class="text-blue-300 font-semibold">Generate Codes &amp; QR</span>.
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderPendingRowsTable() {
+      const tbody = document.getElementById('recipientsTableBody');
+      if (!appState.uploadedRows.length) {
+        resetTablePlaceholder();
+        return;
+      }
+
+      tbody.innerHTML = '';
+      appState.uploadedRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#111C44]/70 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 text-slate-400 font-mono">${idx + 1}</td>
+          <td class="py-3 px-3.5 font-semibold text-white">${escapeHtml(row.name)}</td>
+          <td class="py-3 px-3.5 text-slate-300">${escapeHtml(row.email)}</td>
+          <td class="py-3 px-3.5 text-slate-500 italic">Pending ID</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Pending
+            </span>
+          </td>
+          <td class="py-3 px-3.5 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              Not Sent
+            </span>
+          </td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" onclick="previewRecordInCanvas(${idx})"
+                      class="px-2.5 py-1.5 rounded-lg bg-[#111C44] hover:bg-[#192859] border border-blue-500/40 text-[11px] font-semibold text-blue-200 transition">
+                View
+              </button>
+              <button type="button" onclick="downloadRecordPNG(${idx})"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200 transition">
+                PNG
+              </button>
+              <button type="button" onclick="downloadRecordPDF(${idx})"
+                      class="px-2.5 py-1.5 rounded-lg bg-purple-950/70 hover:bg-purple-900/80 border border-purple-500/40 text-[11px] font-semibold text-purple-200 transition">
+                PDF
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderGeneratedRecordsTable() {
+      const tbody = document.getElementById('recipientsTableBody');
+      if (!appState.generatedRecords.length) {
+        renderPendingRowsTable();
+        return;
+      }
+
+      tbody.innerHTML = '';
+      appState.generatedRecords.forEach((rec, idx) => {
+        // 1. Cert Status Badge
+        const certBadge = rec.certStatus === 'Created'
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Created</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Pending</span>`;
+
+        // 2. Mail Status Badge
+        let mailBadge = '';
+        if (rec.mailStatus === 'Sending...') {
+          mailBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Sending...</span>`;
+        } else if (rec.mailStatus === 'Sent ✓') {
+          mailBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Sent ✓</span>`;
+        } else if (rec.mailStatus === 'Cancelled') {
+          mailBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">Cancelled</span>`;
+        } else {
+          mailBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Not Sent</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#111C44]/70 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 text-slate-400 font-mono">${idx + 1}</td>
+          <td class="py-3 px-3.5 font-semibold text-white">${escapeHtml(rec.name)}</td>
+          <td class="py-3 px-3.5 text-slate-300">${escapeHtml(rec.email)}</td>
+          <td class="py-3 px-3.5 font-mono text-blue-300 font-semibold">${escapeHtml(rec.code)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">${certBadge}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">${mailBadge}</td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" onclick="previewRecordInCanvas(${idx})"
+                      class="px-2.5 py-1.5 rounded-lg bg-[#111C44] hover:bg-[#192859] border border-blue-500/40 text-[11px] font-semibold text-blue-200 transition">
+                View
+              </button>
+              <button type="button" onclick="downloadRecordPNG(${idx})"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200 transition">
+                PNG
+              </button>
+              <button type="button" onclick="downloadRecordPDF(${idx})"
+                      class="px-2.5 py-1.5 rounded-lg bg-purple-950/70 hover:bg-purple-900/80 border border-purple-500/40 text-[11px] font-semibold text-purple-200 transition">
+                PDF
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 3-Tab Overlay Controls (Name, QR Code, Unique ID ONLY) & Font Selector
+    // =========================================================================
+    function selectLayerTab(layerKey) {
+      appState.activeTab = layerKey;
+      ['name', 'qr', 'code'].forEach((key) => {
+        const btn = document.getElementById(`tab_${key}`);
+        if (!btn) return;
+        if (key === layerKey) {
+          btn.className = 'py-2 rounded-lg text-xs font-semibold vya-gradient text-white transition';
+        } else {
+          btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        }
+      });
+      syncLayerControlsUI();
+    }
+
+    function syncLayerControlsUI() {
+      const key = appState.activeTab;
+      const cfg = appState.layers[key];
+
+      const titles = {
+        name: 'Recipient Name Settings',
+        qr: 'QR Code Settings',
+        code: 'Unique ID Settings'
+      };
+      document.getElementById('layerPanelTitle').textContent = titles[key];
+      document.getElementById('layerVisibleCheckbox').checked = cfg.visible;
+
+      // Font Selector: Cursive for Name tab, Standard Fonts for Unique ID tab, hidden for QR Code
+      const fontGroup = document.getElementById('fontFamilyControlGroup');
+      const fontLabel = document.getElementById('fontSelectorLabel');
+      const fontSelect = document.getElementById('selectFontFamily');
+      if (key === 'name') {
+        fontGroup.classList.remove('hidden');
+        fontLabel.textContent = 'Cursive Font Style';
+        fontSelect.innerHTML = `
+          <option value='"Great Vibes", cursive'>Great Vibes (Royal Calligraphy)</option>
+          <option value='"Alex Brush", cursive'>Alex Brush (Classic Formal Script)</option>
+          <option value='"Allura", cursive'>Allura (Elegant Certificate Script)</option>
+          <option value='"Pinyon Script", cursive'>Pinyon Script (Aristocratic Cursive)</option>
+          <option value='"Dancing Script", cursive'>Dancing Script (Modern Flowing Script)</option>
+          <option value='"Sacramento", cursive'>Sacramento (Fine Monoline Cursive)</option>
+        `;
+        fontSelect.value = cfg.fontFamily;
+      } else if (key === 'code') {
+        fontGroup.classList.remove('hidden');
+        fontLabel.textContent = 'Standard Font Style';
+        fontSelect.innerHTML = `
+          <option value='monospace'>Monospace (Classic ID Code)</option>
+          <option value='"Inter", sans-serif'>Inter (Clean Modern Sans)</option>
+          <option value='"Plus Jakarta Sans", sans-serif'>Plus Jakarta Sans (Geometric Sans)</option>
+          <option value='"Playfair Display", Georgia, serif'>Playfair Display (Formal Serif)</option>
+          <option value='"Courier New", monospace'>Courier New (Typewriter Code)</option>
+          <option value='Arial, sans-serif'>Arial (Standard Sans-Serif)</option>
+        `;
+        fontSelect.value = cfg.fontFamily;
+      } else {
+        fontGroup.classList.add('hidden');
+      }
+
+      document.getElementById('sliderPosX').value = cfg.x;
+      document.getElementById('labelPosX').textContent = `${cfg.x}%`;
+
+      document.getElementById('sliderPosY').value = cfg.y;
+      document.getElementById('labelPosY').textContent = `${cfg.y}%`;
+
+      document.getElementById('sliderSize').value = cfg.size;
+      document.getElementById('labelSize').textContent = `${cfg.size}px`;
+      document.getElementById('sizeSliderTitle').textContent = key === 'qr' ? 'QR Code Size' : 'Font Size';
+
+      document.getElementById('sliderOpacity').value = cfg.opacity;
+      document.getElementById('labelOpacity').textContent = `${cfg.opacity}%`;
+
+      const colorGroup = document.getElementById('colorControlGroup');
+      if (key === 'qr') {
+        colorGroup.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        colorGroup.classList.remove('opacity-40', 'pointer-events-none');
+        document.getElementById('inputLayerColor').value = cfg.color;
+        document.getElementById('labelLayerColor').textContent = cfg.color.toUpperCase();
+      }
+    }
+
+    function handleFontFamilyChange() {
+      if (appState.activeTab === 'qr') return;
+      appState.layers[appState.activeTab].fontFamily = document.getElementById('selectFontFamily').value;
+      renderLivePreview();
+    }
+
+    function toggleLayerVisibility(isVisible) {
+      appState.layers[appState.activeTab].visible = isVisible;
+      renderLivePreview();
+    }
+
+    function handleLayerSliderChange() {
+      const cfg = appState.layers[appState.activeTab];
+      cfg.x = Number(document.getElementById('sliderPosX').value);
+      cfg.y = Number(document.getElementById('sliderPosY').value);
+      cfg.size = Number(document.getElementById('sliderSize').value);
+      cfg.opacity = Number(document.getElementById('sliderOpacity').value);
+
+      document.getElementById('labelPosX').textContent = `${cfg.x}%`;
+      document.getElementById('labelPosY').textContent = `${cfg.y}%`;
+      document.getElementById('labelSize').textContent = `${cfg.size}px`;
+      document.getElementById('labelOpacity').textContent = `${cfg.opacity}%`;
+
+      renderLivePreview();
+    }
+
+    function handleLayerColorChange() {
+      if (appState.activeTab === 'qr') return;
+      const cfg = appState.layers[appState.activeTab];
+      cfg.color = document.getElementById('inputLayerColor').value;
+      document.getElementById('labelLayerColor').textContent = cfg.color.toUpperCase();
+      renderLivePreview();
+    }
+
+    function resetOverlayPositions() {
+      appState.layers.name = { visible: true, x: 50, y: 48.5, size: 58, opacity: 100, color: '#14532D', fontFamily: '"Great Vibes", cursive' };
+      appState.layers.qr   = { visible: true, x: 50, y: 81.5, size: 92, opacity: 100, color: '#080E21', fontFamily: 'monospace' };
+      appState.layers.code = { visible: true, x: 50, y: 97,   size: 16, opacity: 100, color: '#14532D', fontFamily: 'monospace' };
+      syncLayerControlsUI();
+      renderLivePreview();
+    }
+
+    // =========================================================================
+    // Direct Mouse & Touch Drag-and-Drop on Live Preview Canvas (Full 0 - 100%)
+    // =========================================================================
+    function bindCanvasDragInteractions() {
+      const canvas = document.getElementById('certCanvas');
+
+      const getPointerPercentages = (evt) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        return { x, y };
+      };
+
+      const startDrag = (evt) => {
+        const { x, y } = getPointerPercentages(evt);
+        let nearestKey = null;
+        let shortestDist = 18;
+
+        ['name', 'qr', 'code'].forEach((key) => {
+          if (!appState.layers[key].visible) return;
+          const dist = Math.hypot(appState.layers[key].x - x, appState.layers[key].y - y);
+          if (dist < shortestDist) {
+            shortestDist = dist;
+            nearestKey = key;
+          }
+        });
+
+        if (nearestKey) {
+          appState.draggingLayer = nearestKey;
+          selectLayerTab(nearestKey);
+        }
+      };
+
+      const moveDrag = (evt) => {
+        if (!appState.draggingLayer) return;
+        evt.preventDefault();
+        const { x, y } = getPointerPercentages(evt);
+        appState.layers[appState.draggingLayer].x = Math.round(x * 2) / 2;
+        appState.layers[appState.draggingLayer].y = Math.round(y * 2) / 2;
+        syncLayerControlsUI();
+        renderLivePreview();
+      };
+
+      const endDrag = () => {
+        appState.draggingLayer = null;
+      };
+
+      canvas.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', moveDrag);
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchmove', moveDrag, { passive: false });
+      window.addEventListener('touchend', endDrag);
+    }
+
+    // =========================================================================
+    // QR Code Generation & Certificate Canvas Rendering (Name, QR, Unique ID Only)
+    // =========================================================================
+    function generateQrCanvasElement(targetUrl, pixelSize) {
+      const box = document.getElementById('offscreenQrBox');
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: targetUrl,
+        width: pixelSize,
+        height: pixelSize,
+        colorDark: '#080E21',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const qrCanvas = box.querySelector('canvas');
+      if (qrCanvas) return qrCanvas;
+
+      const fallback = document.createElement('canvas');
+      fallback.width = pixelSize;
+      fallback.height = pixelSize;
+      const fctx = fallback.getContext('2d');
+      fctx.fillStyle = '#FFFFFF';
+      fctx.fillRect(0, 0, pixelSize, pixelSize);
+      const imgEl = box.querySelector('img');
+      if (imgEl && imgEl.complete) {
+        fctx.drawImage(imgEl, 0, 0, pixelSize, pixelSize);
+      }
+      return fallback;
+    }
+
+    function drawDemoCertificateTemplate(ctx, width, height) {
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+
+      // 1. Subtle Vertical Sweeping Background Curves (Left & Right Edges)
+      ctx.strokeStyle = 'rgba(22, 101, 52, 0.13)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(width * (0.165 - i * 0.025), 0);
+        ctx.quadraticCurveTo(width * (0.215 - i * 0.018), height * 0.45, width * (0.045 - i * 0.012), height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(width * (0.955 + i * 0.012), 0);
+        ctx.quadraticCurveTo(width * (0.785 + i * 0.018), height * 0.55, width * (0.835 + i * 0.025), height);
+        ctx.stroke();
+      }
+
+      // 2. Top-Right Layered Wave Ribbons
+      ctx.fillStyle = 'rgba(167, 243, 208, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(width * 0.67, 0);
+      ctx.lineTo(width, 0);
+      ctx.lineTo(width, height * 0.43);
+      ctx.quadraticCurveTo(width * 0.87, height * 0.21, width * 0.67, 0);
+      ctx.fill();
+
+      const topTeal = ctx.createLinearGradient(width * 0.72, 0, width, height * 0.36);
+      topTeal.addColorStop(0, '#2DD4BF');
+      topTeal.addColorStop(0.55, '#0D9488');
+      topTeal.addColorStop(1, '#115E59');
+      ctx.fillStyle = topTeal;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.72, 0);
+      ctx.lineTo(width, 0);
+      ctx.lineTo(width, height * 0.36);
+      ctx.quadraticCurveTo(width * 0.88, height * 0.16, width * 0.72, 0);
+      ctx.fill();
+
+      const topEmerald = ctx.createLinearGradient(width * 0.65, 0, width, height * 0.24);
+      topEmerald.addColorStop(0, '#4ADE80');
+      topEmerald.addColorStop(0.35, '#15803D');
+      topEmerald.addColorStop(1, '#14532D');
+      ctx.fillStyle = topEmerald;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.64, 0);
+      ctx.lineTo(width, 0);
+      ctx.lineTo(width, height * 0.23);
+      ctx.quadraticCurveTo(width * 0.83, height * 0.08, width * 0.64, 0);
+      ctx.fill();
+
+      // Fine Parallel Hatch Lines inside Top-Right Emerald Band
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(width * 0.64, 0);
+      ctx.lineTo(width, 0);
+      ctx.lineTo(width, height * 0.23);
+      ctx.quadraticCurveTo(width * 0.83, height * 0.08, width * 0.64, 0);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(220, 252, 231, 0.35)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 26; i++) {
+        const offset = i * 4.2;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.63 + offset * 0.5, -10 + offset * 0.2);
+        ctx.quadraticCurveTo(width * 0.83, height * 0.05 + offset * 0.65, width + 10, height * 0.06 + offset * 0.9);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#BEF264';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.71, 0);
+      ctx.quadraticCurveTo(width * 0.86, height * 0.09, width, height * 0.23);
+      ctx.stroke();
+
+      // 3. Bottom-Left Layered Wave Ribbons
+      ctx.fillStyle = 'rgba(167, 243, 208, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.57);
+      ctx.quadraticCurveTo(width * 0.13, height * 0.79, width * 0.33, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+
+      const botTeal = ctx.createLinearGradient(0, height * 0.64, width * 0.28, height);
+      botTeal.addColorStop(0, '#115E59');
+      botTeal.addColorStop(0.5, '#0D9488');
+      botTeal.addColorStop(1, '#2DD4BF');
+      ctx.fillStyle = botTeal;
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.64);
+      ctx.quadraticCurveTo(width * 0.12, height * 0.84, width * 0.28, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+
+      const botEmerald = ctx.createLinearGradient(0, height * 0.77, width * 0.36, height);
+      botEmerald.addColorStop(0, '#14532D');
+      botEmerald.addColorStop(0.65, '#15803D');
+      botEmerald.addColorStop(1, '#4ADE80');
+      ctx.fillStyle = botEmerald;
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.77);
+      ctx.quadraticCurveTo(width * 0.17, height * 0.92, width * 0.36, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fine Parallel Hatch Lines inside Bottom-Left Emerald Band
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.77);
+      ctx.quadraticCurveTo(width * 0.17, height * 0.92, width * 0.36, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(220, 252, 231, 0.35)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 26; i++) {
+        const offset = i * 4.2;
+        ctx.beginPath();
+        ctx.moveTo(-10, height * 0.76 + offset * 0.85);
+        ctx.quadraticCurveTo(width * 0.17, height * 0.90 + offset * 0.65, width * 0.37 - offset * 0.4, height + 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#BEF264';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.77);
+      ctx.quadraticCurveTo(width * 0.14, height * 0.91, width * 0.29, height);
+      ctx.stroke();
+
+      // 4. Outer Thin Green Frame & Inner Bold Forest-Green Frame
+      ctx.strokeStyle = '#15803D';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(26, 36, width - 52, height - 72);
+
+      ctx.strokeStyle = '#0D5C1E';
+      ctx.lineWidth = 4.6;
+      ctx.strokeRect(38, 49, width - 76, height - 98);
+
+      // 5. Art-Nouveau Corner Filigree Ornaments
+      ctx.strokeStyle = '#33736E';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(49, 85);
+      ctx.lineTo(232, 85);
+      ctx.moveTo(64, 59);
+      ctx.lineTo(64, 244);
+      ctx.stroke();
+      ctx.strokeRect(64, 71, 14, 14);
+      ctx.beginPath();
+      ctx.arc(106, 59, 46, 0, Math.PI / 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(118, 59, 58, 0, Math.PI / 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(185, 90, 5, 0, Math.PI * 1.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(208, 90, 5, 0, Math.PI * 1.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(69, 198, 5, Math.PI * 0.55, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(69, 222, 5, Math.PI * 0.55, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(width - 49, height - 85);
+      ctx.lineTo(width - 232, height - 85);
+      ctx.moveTo(width - 64, height - 59);
+      ctx.lineTo(width - 64, height - 244);
+      ctx.stroke();
+      ctx.strokeRect(width - 78, height - 85, 14, 14);
+      ctx.beginPath();
+      ctx.arc(width - 106, height - 59, 46, Math.PI, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(width - 118, height - 59, 58, Math.PI, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(width - 185, height - 90, 5, Math.PI, Math.PI * 2.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(width - 208, height - 90, 5, Math.PI, Math.PI * 2.45);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(width - 69, height - 198, 5, Math.PI * 1.55, Math.PI * 3);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(width - 69, height - 222, 5, Math.PI * 1.55, Math.PI * 3);
+      ctx.stroke();
+
+      // 6. Main Certificate Headings
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0B5E1D';
+      ctx.font = '800 58px "Playfair Display", Georgia, serif';
+      ctx.fillText('CERTIFICATE', width / 2, 186);
+
+      ctx.fillStyle = '#14532D';
+      ctx.font = '600 24px "Playfair Display", Georgia, serif';
+      ctx.fillText('O F   P A R T I C I P A T I O N', width / 2, 232);
+
+      ctx.fillStyle = '#166534';
+      ctx.font = '500 18px Inter, sans-serif';
+      ctx.fillText('This Certificate Is Presented To', width / 2, 286);
+
+      // 7. Cyan Horizontal Divider Line with Hollow Circle Endpoints
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.275, 422);
+      ctx.lineTo(width * 0.725, 422);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(width * 0.275, 422, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(width * 0.725, 422, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 8. Event Citation Paragraph
+      ctx.fillStyle = '#14532D';
+      ctx.font = '500 16px Inter, sans-serif';
+      ctx.fillText('in recognition of their active participation in', width / 2, 464);
+      ctx.fillText('Mishqatul Ilm — Season 1, an Islamic Quiz', width / 2, 490);
+      ctx.fillText('Competition organized by Visionary Youth Alliance', width / 2, 516);
+      ctx.fillText('(VYA).', width / 2, 542);
+
+      // 9. Left Signature: Fahad + Fahad Abdur Rahman
+      const leftSigX = width * 0.285;
+      const sigLineY = 602;
+      ctx.save();
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(leftSigX - 54, sigLineY - 56);
+      ctx.quadraticCurveTo(leftSigX - 18, sigLineY - 66, leftSigX + 26, sigLineY - 62);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(leftSigX - 34, sigLineY - 60);
+      ctx.quadraticCurveTo(leftSigX - 42, sigLineY - 28, leftSigX - 48, sigLineY - 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(leftSigX - 46, sigLineY - 32);
+      ctx.quadraticCurveTo(leftSigX - 24, sigLineY - 36, leftSigX - 12, sigLineY - 32);
+      ctx.stroke();
+      ctx.font = '400 38px "Dancing Script", cursive';
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText('ahad', leftSigX + 8, sigLineY - 10);
+      ctx.restore();
+
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(leftSigX - 125, sigLineY);
+      ctx.lineTo(leftSigX + 125, sigLineY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#14532D';
+      ctx.font = '700 17px "Playfair Display", Georgia, serif';
+      ctx.fillText('Fahad Abdur Rahman', leftSigX, sigLineY + 26);
+      ctx.fillStyle = '#166534';
+      ctx.font = '500 15px Inter, sans-serif';
+      ctx.fillText('Founder & Chairman', leftSigX, sigLineY + 52);
+
+      // 10. Right Signature: Abdullah + Abdullah
+      const rightSigX = width * 0.715;
+      ctx.save();
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rightSigX - 28, sigLineY - 28);
+      ctx.bezierCurveTo(rightSigX - 95, sigLineY - 46, rightSigX - 110, sigLineY - 12, rightSigX - 22, sigLineY - 15);
+      ctx.quadraticCurveTo(rightSigX + 55, sigLineY - 16, rightSigX + 115, sigLineY - 14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rightSigX - 22, sigLineY - 12);
+      ctx.lineTo(rightSigX - 4, sigLineY - 66);
+      ctx.lineTo(rightSigX + 6, sigLineY - 10);
+      ctx.stroke();
+      ctx.font = '400 38px "Alex Brush", cursive';
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText('bdullah', rightSigX + 34, sigLineY - 12);
+      ctx.restore();
+
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(rightSigX - 125, sigLineY);
+      ctx.lineTo(rightSigX + 125, sigLineY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#14532D';
+      ctx.font = '700 17px "Playfair Display", Georgia, serif';
+      ctx.fillText('Abdullah', rightSigX, sigLineY + 26);
+      ctx.fillStyle = '#166534';
+      ctx.font = '500 15px Inter, sans-serif';
+      ctx.fillText('Co-founder & CEO', rightSigX, sigLineY + 52);
+
+      ctx.restore();
+    }
+
+    function drawCertificateToCanvas(canvas, record) {
+      const ctx = canvas.getContext('2d');
+      const w = appState.customDesignImg ? appState.customDesignImg.width : 1100;
+      const h = appState.customDesignImg ? appState.customDesignImg.height : 780;
+
+      canvas.width = w;
+      canvas.height = h;
+
+      if (appState.customDesignImg) {
+        ctx.drawImage(appState.customDesignImg, 0, 0, w, h);
+      } else {
+        drawDemoCertificateTemplate(ctx, w, h);
+      }
+
+      const layers = appState.layers;
+      const cursiveFonts = ['Great Vibes', 'Alex Brush', 'Dancing Script', 'Pinyon Script', 'Sacramento', 'Allura'];
+
+      // 1. Recipient Name Layer (with selected Cursive Font Style)
+      if (layers.name.visible && record.name) {
+        ctx.save();
+        ctx.globalAlpha = layers.name.opacity / 100;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = layers.name.color;
+        const isCursive = cursiveFonts.some(f => layers.name.fontFamily.includes(f));
+        const weight = isCursive ? '400' : '700';
+        ctx.font = `${weight} ${layers.name.size}px ${layers.name.fontFamily}`;
+        ctx.fillText(record.name, (layers.name.x / 100) * w, (layers.name.y / 100) * h);
+        ctx.restore();
+      }
+
+      // 2. Unique ID Layer (uses selected standard font)
+      if (layers.code.visible) {
+        ctx.save();
+        ctx.globalAlpha = layers.code.opacity / 100;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = layers.code.color;
+        ctx.font = `700 ${layers.code.size}px ${layers.code.fontFamily}`;
+        ctx.fillText(record.code, (layers.code.x / 100) * w, (layers.code.y / 100) * h);
+        ctx.restore();
+      }
+
+      // 3. QR Code Layer
+      if (layers.qr.visible) {
+        const verifyUrl = `${VERIFY_BASE_URL}${encodeURIComponent(record.code)}`;
+        const qrSize = layers.qr.size;
+        const qrCanvas = generateQrCanvasElement(verifyUrl, qrSize);
+        const qx = (layers.qr.x / 100) * w - qrSize / 2;
+        const qy = (layers.qr.y / 100) * h - qrSize / 2;
+
+        ctx.save();
+        ctx.globalAlpha = layers.qr.opacity / 100;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(qx - 6, qy - 6, qrSize + 12, qrSize + 12, 8);
+        } else {
+          ctx.rect(qx - 6, qy - 6, qrSize + 12, qrSize + 12);
+        }
+        ctx.fill();
+        ctx.drawImage(qrCanvas, qx, qy, qrSize, qrSize);
+        ctx.restore();
+      }
+    }
+
+    function populatePreviewDropdownFromUploaded() {
+      const selectEl = document.getElementById('previewRecipientSelect');
+      if (!selectEl) return;
+      selectEl.innerHTML = '';
+      if (!appState.uploadedRows.length) {
+        selectEl.innerHTML = '<option value="-1">Default Preview</option>';
+        return;
+      }
+      appState.uploadedRows.forEach((row, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${idx + 1}. ${row.name} (Pending ID)`;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function previewRecordInCanvas(index) {
+      const selectEl = document.getElementById('previewRecipientSelect');
+      if (selectEl) {
+        selectEl.value = String(index);
+      }
+      renderLivePreview();
+      const canvasEl = document.getElementById('certCanvas');
+      if (canvasEl) {
+        canvasEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function getActivePreviewRecord() {
+      const sel = document.getElementById('previewRecipientSelect');
+      const idx = Number(sel.value);
+      if (idx >= 0 && appState.generatedRecords[idx]) {
+        return appState.generatedRecords[idx];
+      }
+      if (idx >= 0 && appState.uploadedRows[idx]) {
+        const row = appState.uploadedRows[idx];
+        return {
+          name: row.name,
+          email: row.email,
+          code: 'VYA-ABCD-1234',
+          verifyUrl: `${VERIFY_BASE_URL}VYA-ABCD-1234`
+        };
+      }
+      if (appState.uploadedRows.length > 0) {
+        const first = appState.uploadedRows[0];
+        return {
+          name: first.name,
+          email: first.email,
+          code: 'VYA-ABCD-1234',
+          verifyUrl: `${VERIFY_BASE_URL}VYA-ABCD-1234`
+        };
+      }
+      return {
+        name: 'Abdullah',
+        email: '',
+        code: 'VYA-ABCD-1234',
+        verifyUrl: `${VERIFY_BASE_URL}VYA-ABCD-1234`
+      };
+    }
+
+    function renderLivePreview() {
+      const canvas = document.getElementById('certCanvas');
+      const activeRec = getActivePreviewRecord();
+      document.getElementById('qrTargetPreview').textContent = activeRec.verifyUrl;
+      drawCertificateToCanvas(canvas, activeRec);
+    }
+
+    function downloadActivePreviewPNG() {
+      const canvas = document.getElementById('certCanvas');
+      const activeRec = getActivePreviewRecord();
+      const baseName = activeRec.name ? activeRec.name.replace(/\s+/g, '_') : 'VYA_Certificate';
+      const link = document.createElement('a');
+      link.download = `${baseName}_${activeRec.code}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function getDownloadableRecord(index) {
+      let rec = appState.generatedRecords[index];
+      if (!rec && appState.uploadedRows[index]) {
+        const row = appState.uploadedRows[index];
+        rec = {
+          name: row.name,
+          email: row.email || '',
+          code: 'VYA-ABCD-1234',
+          verifyUrl: `${VERIFY_BASE_URL}VYA-ABCD-1234`
+        };
+      }
+      return rec || null;
+    }
+
+    function downloadRecordPNG(index) {
+      const rec = getDownloadableRecord(index);
+      if (!rec) return;
+      const offscreenCanvas = document.createElement('canvas');
+      drawCertificateToCanvas(offscreenCanvas, rec);
+
+      const link = document.createElement('a');
+      link.download = `${rec.name.replace(/\s+/g, '_')}_${rec.code}.png`;
+      link.href = offscreenCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function downloadRecordPDF(index) {
+      const rec = getDownloadableRecord(index);
+      if (!rec) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF library is still loading. Please try again in a moment.', 'error');
+        return;
+      }
+      const offscreenCanvas = document.createElement('canvas');
+      drawCertificateToCanvas(offscreenCanvas, rec);
+      const pngDataUrl = offscreenCanvas.toDataURL('image/png');
+
+      const { jsPDF } = window.jspdf;
+      const orientation = offscreenCanvas.width >= offscreenCanvas.height ? 'landscape' : 'portrait';
+      const pdf = new jsPDF({
+        orientation,
+        unit: 'px',
+        format: [offscreenCanvas.width, offscreenCanvas.height]
+      });
+      pdf.addImage(pngDataUrl, 'PNG', 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+      pdf.save(`${rec.name.replace(/\s+/g, '_')}_${rec.code}.pdf`);
+    }
+
+    async function downloadAllCertificatesZip() {
+      const records = appState.generatedRecords.length
+        ? appState.generatedRecords
+        : appState.uploadedRows.map((row) => ({
+            name: row.name,
+            email: row.email || '',
+            code: 'VYA-ABCD-1234',
+            verifyUrl: `${VERIFY_BASE_URL}VYA-ABCD-1234`
+          }));
+
+      if (!records.length) {
+        showToast('No recipients found to download. Please upload a list or add a recipient first.', 'error');
+        return;
+      }
+
+      const format = document.getElementById('bulkDownloadFormatSelect').value; // 'PNG' or 'PDF'
+
+      if (!window.JSZip) {
+        showToast('ZIP library is still loading. Please try again in a moment.', 'error');
+        return;
+      }
+      if (format === 'PDF' && (!window.jspdf || !window.jspdf.jsPDF)) {
+        showToast('PDF library is still loading. Please try again in a moment.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnDownloadAllFiles');
+      const textEl = document.getElementById('btnDownloadAllText');
+      const iconEl = document.getElementById('btnDownloadAllIcon');
+      btn.disabled = true;
+      iconEl.textContent = '⏳';
+
+      try {
+        const zip = new JSZip();
+        const offscreenCanvas = document.createElement('canvas');
+        const usedNames = new Map();
+
+        for (let i = 0; i < records.length; i++) {
+          const rec = records[i];
+          textEl.textContent = `Packing ${i + 1}/${records.length}...`;
+          drawCertificateToCanvas(offscreenCanvas, rec);
+
+          const baseName = `${rec.name.replace(/\s+/g, '_')}_${rec.code}`;
+          const count = usedNames.get(baseName) || 0;
+          usedNames.set(baseName, count + 1);
+          const uniqueBase = count === 0 ? baseName : `${baseName}_${count + 1}`;
+
+          const pngDataUrl = offscreenCanvas.toDataURL('image/png');
+
+          if (format === 'PDF') {
+            const { jsPDF } = window.jspdf;
+            const orientation = offscreenCanvas.width >= offscreenCanvas.height ? 'landscape' : 'portrait';
+            const pdf = new jsPDF({
+              orientation,
+              unit: 'px',
+              format: [offscreenCanvas.width, offscreenCanvas.height]
+            });
+            pdf.addImage(pngDataUrl, 'PNG', 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+            const pdfBlob = pdf.output('blob');
+            zip.file(`${uniqueBase}.pdf`, pdfBlob);
+          } else {
+            const base64Png = pngDataUrl.split(',')[1];
+            zip.file(`${uniqueBase}.png`, base64Png, { base64: true });
+          }
+
+          await sleep(10);
+        }
+
+        textEl.textContent = 'Creating ZIP...';
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const eventSlug = (document.getElementById('eventNameInput')?.value.trim() || 'VYA_Certificates')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(zipBlob);
+        link.download = `${eventSlug}_${format}_Certificates.zip`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+
+        flashButtonFeedback(
+          'btnDownloadAllFiles',
+          'btnDownloadAllText',
+          'btnDownloadAllIcon',
+          `Downloaded ${records.length} (${format})!`,
+          '✓',
+          'Download All Files',
+          '📦',
+          true
+        );
+        showToast(`Downloaded ${records.length} certificates as ${format} inside a ZIP file.`, 'success');
+      } catch (err) {
+        console.error('Bulk ZIP download error:', err);
+        textEl.textContent = 'Download All Files';
+        iconEl.textContent = '📦';
+        showToast('Failed to create ZIP archive. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // Step 4: Sequential Automated Email Delivery & Cancel
+    // =========================================================================
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function buildAttachmentPayload(canvas, format) {
+      const pngDataUrl = canvas.toDataURL('image/png');
+      if (format === 'PDF' && window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPDF({
+          orientation,
+          unit: 'px',
+          format: [canvas.width, canvas.height]
+        });
+        pdf.addImage(pngDataUrl, 'PNG', 0, 0, canvas.width, canvas.height);
+        return {
+          mimeType: 'application/pdf',
+          extension: 'pdf',
+          base64Data: pdf.output('datauristring')
+        };
+      }
+      return {
+        mimeType: 'image/png',
+        extension: 'png',
+        base64Data: pngDataUrl
+      };
+    }
+
+    async function startSequentialEmailDispatch() {
+      if (!requireAdminAuth()) return;
+      if (appState.isDispatching) return;
+
+      if (!appState.generatedRecords.length) {
+        showToast('Please generate codes & QR records first in Step 2 before sending emails.', 'error');
+        return;
+      }
+
+      const webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+      const attachmentFormat = document.getElementById('attachmentFormatSelect').value;
+      const emailSubject = document.getElementById('emailSubjectInput').value.trim() || 'Your Official Certificate — Visionary Youth Alliance';
+      const emailBody = document.getElementById('emailBodyInput').value.trim();
+
+      appState.isDispatching = true;
+      appState.cancelDispatchRequested = false;
+
+      const btn = document.getElementById('startEmailBatchBtn');
+      const btnText = document.getElementById('startEmailBatchText');
+      const btnIcon = document.getElementById('startEmailBatchIcon');
+      btn.disabled = true;
+      btn.classList.add('opacity-75', 'cursor-not-allowed');
+      if (btnText) btnText.textContent = 'Sending Emails...';
+      if (btnIcon) btnIcon.textContent = '⏳';
+
+      const progressBox = document.getElementById('dispatchProgressBox');
+      const progressLabel = document.getElementById('dispatchProgressLabel');
+      const progressCount = document.getElementById('dispatchProgressCount');
+      const progressBar = document.getElementById('dispatchProgressBar');
+
+      progressBox.classList.remove('hidden');
+      const total = appState.generatedRecords.length;
+      const renderCanvas = document.createElement('canvas');
+      let sentCount = 0;
+      let skippedCount = 0;
+
+      for (let i = 0; i < total; i++) {
+        if (appState.cancelDispatchRequested) {
+          for (let j = i; j < total; j++) {
+            if (appState.generatedRecords[j].mailStatus !== 'Sent ✓') {
+              appState.generatedRecords[j].mailStatus = 'Cancelled';
+            }
+          }
+          renderGeneratedRecordsTable();
+          break;
+        }
+
+        const rec = appState.generatedRecords[i];
+        if (!rec.email) {
+          skippedCount++;
+          rec.mailStatus = 'No Email';
+          renderGeneratedRecordsTable();
+          progressLabel.textContent = `Skipped ${rec.name}: no email address provided.`;
+          progressCount.textContent = `${i + 1} / ${total}`;
+          progressBar.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+          await sleep(80);
+          continue;
+        }
+        rec.mailStatus = 'Sending...';
+        renderGeneratedRecordsTable();
+
+        progressLabel.textContent = `Sending ${attachmentFormat} certificate to ${rec.name} (${rec.email})...`;
+        progressCount.textContent = `${i} / ${total}`;
+        progressBar.style.width = `${Math.round((i / total) * 100)}%`;
+
+        drawCertificateToCanvas(renderCanvas, rec);
+        const attachment = buildAttachmentPayload(renderCanvas, attachmentFormat);
+
+        if (webhookUrl) {
+          try {
+            await fetch(webhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: rec.name,
+                email: rec.email,
+                code: rec.code,
+                verifyUrl: rec.verifyUrl,
+                actionText: rec.actionText,
+                eventName: rec.eventName,
+                role: rec.role,
+                issuedDate: rec.issuedDate,
+                subject: emailSubject,
+                body: emailBody,
+                attachmentFormat: attachment.extension,
+                mimeType: attachment.mimeType,
+                fileName: `${rec.name.replace(/\s+/g, '_')}_${rec.code}.${attachment.extension}`,
+                fileBase64: attachment.base64Data
+              })
+            });
+          } catch (err) {
+            console.warn(`Apps Script webhook error for ${rec.email}:`, err);
+          }
+        } else {
+          await sleep(450);
+        }
+
+        if (appState.cancelDispatchRequested) {
+          rec.mailStatus = 'Cancelled';
+          for (let j = i + 1; j < total; j++) {
+            if (appState.generatedRecords[j].mailStatus !== 'Sent ✓') {
+              appState.generatedRecords[j].mailStatus = 'Cancelled';
+            }
+          }
+          renderGeneratedRecordsTable();
+          break;
+        }
+
+        rec.mailStatus = 'Sent ✓';
+        sentCount++;
+        renderGeneratedRecordsTable();
+        progressCount.textContent = `${sentCount} / ${total}`;
+        progressBar.style.width = `${Math.round((sentCount / total) * 100)}%`;
+      }
+
+      const wasCancelled = appState.cancelDispatchRequested;
+      appState.isDispatching = false;
+      appState.cancelDispatchRequested = false;
+      btn.disabled = false;
+      btn.classList.remove('opacity-75', 'cursor-not-allowed');
+
+      if (wasCancelled) {
+        progressLabel.textContent = `Email dispatch cancelled (${sentCount} of ${total} sent).`;
+        if (btnText) btnText.textContent = 'Start Auto-Sending Emails';
+        if (btnIcon) btnIcon.textContent = '✉️';
+        showToast(`Email dispatch stopped! ${sentCount} sent, remaining marked Cancelled.`, 'error');
+      } else {
+        progressLabel.textContent = `Completed: ${sentCount} sent, ${skippedCount} skipped (no email).`;
+        flashButtonFeedback(
+          'startEmailBatchBtn',
+          'startEmailBatchText',
+          'startEmailBatchIcon',
+          `Sent ${total} Emails!`,
+          '✓',
+          'Start Auto-Sending Emails',
+          '✉️',
+          true
+        );
+        showToast(`Email dispatch complete: ${sentCount} sent, ${skippedCount} skipped because no email was provided.`, 'success');
+      }
+    }
+
+    function cancelSequentialEmailDispatch() {
+      if (appState.isDispatching) {
+        appState.cancelDispatchRequested = true;
+        showToast('Cancelling email dispatch immediately...', 'error');
+        return;
+      }
+      if (!appState.generatedRecords.length) {
+        showToast('No email dispatch active or queued.', 'info');
+        return;
+      }
+      appState.generatedRecords.forEach(rec => {
+        if (rec.mailStatus !== 'Sent ✓') {
+          rec.mailStatus = 'Not Sent';
+        }
+      });
+      document.getElementById('dispatchProgressBox').classList.add('hidden');
+      renderGeneratedRecordsTable();
+      showToast('Email queue reset.', 'info');
+    }
+
+    // =========================================================================
+    // Initialize on Window Load
+    // =========================================================================
+    window.addEventListener('load', () => {
+      syncLayerControlsUI();
+      bindCanvasDragInteractions();
+      renderLivePreview();
+
+      auth.onAuthStateChanged(user => {
+        const loginGate = document.getElementById('loginGate');
+        const mainApp = document.getElementById('mainApp');
+        if (user) {
+          loginGate.classList.add('hidden');
+          showMainApp();
+        } else {
+          mainApp.classList.add('hidden');
+          mainApp.classList.remove('flex');
+          loginGate.classList.remove('hidden');
+        }
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderLivePreview());
+      }
+    });
+  </script>
+</body>
+</html>
